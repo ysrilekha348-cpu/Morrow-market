@@ -54,7 +54,15 @@ function Shop() {
     let active = true;
     axios.get(`${API}/products`)
       .then(r => { if (active) setProducts(Array.isArray(r.data) ? r.data : []); })
-      .catch(() => { if (active) setError("We couldn't load the collection. Please try again."); })
+      .catch(() => {
+        if (active && process.env.REACT_APP_DEMO_MODE === "true") {
+          setProducts([
+            { id: "demo-1", name: "The Weekly Reset", category: "Planning", description: "A calm weekly planning system to help you focus on what matters.", price: 0, tag: "Free template", file_uploaded: false },
+            { id: "demo-2", name: "Creator Business Toolkit", category: "Business", description: "A sample toolkit for organizing ideas, projects and daily work.", price: 499, tag: "Digital toolkit", file_uploaded: false },
+            { id: "demo-3", name: "Simple Budget Planner", category: "Finance", description: "A practical way to map monthly spending and savings.", price: 299, tag: "Planner", file_uploaded: false }
+          ]);
+        } else if (active) setError("We couldn't load the collection. Please try again.");
+      })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
@@ -92,6 +100,7 @@ function Shop() {
           <button className="outline-button" onClick={reset} data-testid="clear-product-filters">Clear filters</button>
         </div>
       )}
+      {process.env.REACT_APP_DEMO_MODE === "true" && <p className="collection-message">Preview mode · Sample products only. Checkout and sign-in are not connected.</p>}
       <div className="product-grid">{shown.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}</div>
     </section>
   );

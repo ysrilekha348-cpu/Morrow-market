@@ -29,6 +29,7 @@ function useClerkConfig() {
 }
 
 export default function ClerkAuthProvider({ children }) {
+  if (process.env.REACT_APP_DEMO_MODE === "true") return children;
   const { config, unavailable } = useClerkConfig();
   if (unavailable) return <div className="loading">Sign-in is unavailable right now. Please refresh and try again.</div>;
   if (!config) return <div className="loading">Opening Morrow market…</div>;

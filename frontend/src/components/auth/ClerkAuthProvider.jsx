@@ -5,10 +5,11 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const MAX_TRIES = 10;
 const appearance = { variables: { colorPrimary: "#29352f", colorBackground: "#f5f4ef", colorForeground: "#29352f", fontFamily: "DM Sans" } };
 
-function useClerkConfig() {
+function useClerkConfig(enabled) {
   const [config, setConfig] = useState(null);
   const [unavailable, setUnavailable] = useState(false);
   useEffect(() => {
+    if (!enabled) return undefined;
     let stopped = false;
     const load = async (n = 0) => {
       try {
@@ -24,13 +25,14 @@ function useClerkConfig() {
     };
     load();
     return () => { stopped = true; };
-  }, []);
+  }, [enabled]);
   return { config, unavailable };
 }
 
 export default function ClerkAuthProvider({ children }) {
-  if (process.env.REACT_APP_DEMO_MODE === "true") return children;
-  const { config, unavailable } = useClerkConfig();
+  const demoMode = process.env.REACT_APP_DEMO_MODE === "true";
+  const { config, unavailable } = useClerkConfig(!demoMode);
+  if (demoMode) return children;
   if (unavailable) return <div className="loading">Sign-in is unavailable right now. Please refresh and try again.</div>;
   if (!config) return <div className="loading">Opening Morrow market…</div>;
   return (

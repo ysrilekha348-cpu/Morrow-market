@@ -25,13 +25,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: yarn
-          cache-dependency-path: frontend/yarn.lock
       - name: Enable Yarn
         run: corepack enable
       - name: Install frontend dependencies
         working-directory: frontend
-        run: yarn install --frozen-lockfile --non-interactive
+        run: yarn install --non-interactive
       - name: Build preview
         working-directory: frontend
         env:

@@ -1,0 +1,56 @@
+name: Morrow Market GitHub Pages Preview
+
+on:
+  push:
+    branches:
+      - improvements/security-and-checkout
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-preview
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enable Yarn
+        run: corepack enable
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: yarn install --non-interactive
+      - name: Build preview
+        working-directory: frontend
+        env:
+          CI: "false"
+          REACT_APP_DEMO_MODE: "true"
+          REACT_APP_BACKEND_URL: ""
+        run: yarn build
+      - name: Add single-page-app fallback
+        run: cp frontend/build/index.html frontend/build/404.html
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/build
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

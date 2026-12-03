@@ -22,7 +22,7 @@ function AuthPage({ signup = false }) {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={process.env.PUBLIC_URL || "/"}>
       <ClerkAuthProvider>
         <Routes>
           <Route path="/" element={<Storefront />} />

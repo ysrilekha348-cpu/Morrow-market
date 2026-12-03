@@ -1,6 +1,7 @@
 {
   "name": "frontend",
   "version": "0.1.0",
+  "homepage": "/Morrow-market",
   "private": true,
   "dependencies": {
     "@clerk/react": "6.17.0",
